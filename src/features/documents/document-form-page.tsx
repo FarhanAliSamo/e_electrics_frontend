@@ -919,7 +919,11 @@ export function DocumentFormPage() {
     onSuccess: (saved, variables) => {
       queryClient.invalidateQueries({ queryKey: ["documents"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-      toast.success((variables?.sendMail ?? form.sendMail) ? "Saved and marked for email" : "Saved successfully");
+      if ((variables?.sendMail ?? form.sendMail) && saved.emailStatus === "FAILED") {
+        toast.error(saved.emailError || "Document saved, but email failed to send");
+      } else {
+        toast.success((variables?.sendMail ?? form.sendMail) ? "Saved and email sent" : "Saved successfully");
+      }
       navigate(`/documents/${saved.id}`);
     },
     onError: (error) => {
